@@ -1,0 +1,25 @@
+services:
+  wallet-core:
+    build: ./wallet-core
+    ports:
+      - "8080:8080"
+
+  agent-api:
+    build:
+      context: .
+      dockerfile: agent/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?defina ANTHROPIC_API_KEY no arquivo .env}
+      WALLET_API_BASE: http://wallet-core:8080
+    depends_on:
+      - wallet-core
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - wallet-core
+      - agent-api

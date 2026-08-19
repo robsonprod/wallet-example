@@ -1,0 +1,63 @@
+<h1>Carteira Digital</h1>
+
+@if (errorMessage()) {
+  <p class="error">{{ errorMessage() }}</p>
+}
+
+<section class="panel">
+  <h2>Nova conta</h2>
+  <form (ngSubmit)="createAccount()">
+    <input name="ownerName" [(ngModel)]="newAccountOwnerName" placeholder="Nome do titular" required />
+    <button type="submit">Criar conta</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Contas</h2>
+  @if (accounts().length === 0) {
+    <p class="muted">Nenhuma conta ainda.</p>
+  }
+  <ul class="account-list">
+    @for (account of accounts(); track account.id) {
+      <li
+        [class.selected]="selectedAccount()?.id === account.id"
+        (click)="selectAccount(account)">
+        <span>{{ account.ownerName }}</span>
+        <strong>{{ formatCents(account.balanceCents) }}</strong>
+      </li>
+    }
+  </ul>
+</section>
+
+@if (selectedAccount(); as account) {
+  <section class="panel">
+    <h2>{{ account.ownerName }}</h2>
+    <p class="account-id">id: {{ account.id }}</p>
+    <p class="balance">{{ formatCents(account.balanceCents) }}</p>
+
+    <div class="operations">
+      <div class="op">
+        <input type="number" step="0.01" min="0" [(ngModel)]="amountInReais" placeholder="Valor (R$)" />
+        <button (click)="deposit()">Depositar</button>
+        <button (click)="withdraw()">Sacar</button>
+      </div>
+      <div class="op">
+        <input [(ngModel)]="transferToAccountId" placeholder="Id da conta destino" />
+        <button (click)="transfer()">Transferir</button>
+      </div>
+    </div>
+
+    <h3>Transacoes</h3>
+    @if (transactions().length === 0) {
+      <p class="muted">Sem transacoes ainda.</p>
+    }
+    <ul class="tx-list">
+      @for (tx of transactions(); track tx.id) {
+        <li>
+          <span class="tx-type">{{ tx.type }}</span>
+          <span>{{ formatCents(tx.amountCents) }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+}
